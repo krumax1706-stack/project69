@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบติดตามโครงการสำหรับผู้บริหาร | โรงเรียนครุศาสตร์</title>
+    <!-- Google Fonts: Prompt for Thai, Inter for English/Numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ApexCharts for Modern Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme"> <!-- Default to dark-theme for premium aesthetic -->
+    <div class="app-container">
+        <!-- Sidebar or Header Panel -->
+        <header class="app-header">
+            <div class="header-logo-title">
+                <div class="logo-wrapper">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="title-sub">
+                    <h1>ระบบติดตามโครงการสำหรับผู้บริหาร</h1>
+                    <p class="subtitle">โรงเรียนครุศาสตร์ | Educational Project Tracking Dashboard</p>
+                </div>
+            </div>
+            
+            <div class="header-controls">
+                <div class="sync-status">
+                    <span class="pulse-indicator"></span>
+                    <span id="sync-text">กำลังโหลดข้อมูล...</span>
+                </div>
+                <button id="btn-refresh" class="btn-icon" title="ดึงข้อมูลใหม่">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </button>
+                <button id="btn-theme-toggle" class="btn-icon" title="สลับโหมดสี">
+                    <i class="fa-solid fa-sun" id="theme-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI Executive Summary Cards -->
+        <section class="kpi-container">
+            <div class="kpi-card" data-kpi="total">
+                <div class="kpi-header">
+                    <span>โครงการทั้งหมด</span>
+                    <div class="kpi-icon total"><i class="fa-solid fa-folder-open"></i></div>
+                </div>
+                <div class="kpi-value" id="kpi-total-projects">-</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend neutral"><i class="fa-solid fa-chart-line"></i> ทะเบียนโครงการหลัก</span>
+                </div>
+            </div>
+
+            <div class="kpi-card" data-kpi="budget">
+                <div class="kpi-header">
+                    <span>งบประมาณทั้งหมด</span>
+                    <div class="kpi-icon budget"><i class="fa-solid fa-wallet"></i></div>
+                </div>
+                <div class="kpi-value" id="kpi-total-budget">฿0</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend up"><i class="fa-solid fa-sack-dollar"></i> แหล่งงบประมาณแผ่นดิน/บำรุง</span>
+                </div>
+            </div>
+
+            <div class="kpi-card" data-kpi="spent">
+                <div class="kpi-header">
+                    <span>งบประมาณใช้ไปแล้ว</span>
+                    <div class="kpi-icon spent"><i class="fa-solid fa-receipt"></i></div>
+                </div>
+                <div class="kpi-value" id="kpi-total-spent">฿0</div>
+                <div class="kpi-footer">
+                    <div class="kpi-footer-flex">
+                        <span id="spent-percent-text">0%</span>
+                        <div class="mini-progress-bar"><div id="spent-progress-fill" style="width: 0%"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card" data-kpi="remaining">
+                <div class="kpi-header">
+                    <span>งบประมาณคงเหลือ</span>
+                    <div class="kpi-icon remaining"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                </div>
+                <div class="kpi-value" id="kpi-total-remaining">฿0</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend down"><i class="fa-solid fa-shield-halved"></i> สำรองเบิกจ่ายตามงวด</span>
+                </div>
+            </div>
+
+            <div class="kpi-card" data-kpi="progress">
+                <div class="kpi-header">
+                    <span>ความก้าวหน้าโครงการ</span>
+                    <div class="kpi-icon progress"><i class="fa-solid fa-circle-check"></i></div>
+                </div>
+                <div class="kpi-value" id="kpi-completion-rate">0%</div>
+                <div class="kpi-footer">
+                    <span class="kpi-trend up" id="kpi-completed-projects-count">ดำเนินการแล้ว 0/0 โครงการ</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts and Graphs Layout -->
+        <section class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3><i class="fa-solid fa-chart-pie"></i> สัดส่วนสถานะโครงการ</h3>
+                    <p class="chart-card-subtitle">จำแนกตามขั้นตอนการดำเนินการ</p>
+                </div>
+                <div class="chart-content">
+                    <div id="status-donut-chart"></div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3><i class="fa-solid fa-chart-column"></i> เปรียบเทียบงบประมาณตามกลุ่มงาน</h3>
+                    <p class="chart-card-subtitle">งบประมาณที่จัดสรรเทียบกับงบประมาณที่ใช้จริง</p>
+                </div>
+                <div class="chart-content">
+                    <div id="dept-budget-bar-chart"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Filter & Project List Section -->
+        <section class="data-section">
+            <div class="table-card">
+                <div class="table-card-header">
+                    <div class="table-title">
+                        <h3><i class="fa-solid fa-list-check"></i> รายการโครงการและสถานะความคืบหน้า</h3>
+                        <p class="table-subtitle">ข้อมูลอัปเดตแบบเรียลไทม์ผ่าน Google Sheets</p>
+                    </div>
+                    
+                    <!-- Search and Filters Panel -->
+                    <div class="filters-panel">
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="input-search" placeholder="ค้นหาชื่อโครงการ, ผู้รับผิดชอบ...">
+                        </div>
+                        <div class="filter-select-group">
+                            <div class="select-wrapper">
+                                <select id="filter-dept">
+                                    <option value="">ทุกกลุ่มงาน</option>
+                                    <!-- Dynamic options -->
+                                </select>
+                            </div>
+                            <div class="select-wrapper">
+                                <select id="filter-status">
+                                    <option value="">ทุกสถานะ</option>
+                                    <option value="ยังไม่ดำเนินการ">ยังไม่ดำเนินการ</option>
+                                    <option value="อยู่ระหว่างดำเนินการ">อยู่ระหว่างดำเนินการ</option>
+                                    <option value="ดำเนินการแล้ว">ดำเนินการแล้ว</option>
+                                </select>
+                            </div>
+                            <button id="btn-clear-filters" class="btn-outline" title="ล้างตัวกรอง">
+                                <i class="fa-solid fa-filter-circle-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Container -->
+                <div class="table-responsive">
+                    <table id="project-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="id">รหัส <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable" data-sort="name">ชื่อโครงการ <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable" data-sort="responsible">ผู้รับผิดชอบ <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable" data-sort="dept">กลุ่มงาน <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-right" data-sort="budget">งบประมาณ <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-right" data-sort="spent">ใช้ไปแล้ว <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-right" data-sort="remaining">คงเหลือ <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-center" data-sort="progress">ความคืบหน้า <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-center" data-sort="status">สถานะ <i class="fa-solid fa-sort"></i></th>
+                                <th class="text-center">รายละเอียด</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Skeleton loader or data rows will be injected here -->
+                            <tr class="skeleton-row">
+                                <td colspan="10" class="text-center py-5">
+                                    <div class="loading-spinner">
+                                        <i class="fa-solid fa-spinner fa-spin"></i> กำลังดึงข้อมูลโครงการล่าสุด...
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Table Footer/Pagination/Summary -->
+                <div class="table-footer">
+                    <div class="footer-left">
+                        แสดง <span id="displayed-count">0</span> จากทั้งหมด <span id="total-count">0</span> รายการ
+                    </div>
+                    <div class="footer-right">
+                        โรงเรียนครุศาสตร์ • ฝ่ายพัฒนาระบบข้อมูลและการวางแผน
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Project Detail Modal -->
+        <div id="project-modal" class="modal-overlay">
+            <div class="modal-container">
+                <div class="modal-header">
+                    <h2><i class="fa-solid fa-circle-info text-primary"></i> รายละเอียดโครงการเชิงลึก</h2>
+                    <button class="btn-close-modal" id="btn-close-modal">&times;</button>
+                </div>
+                <div class="modal-body" id="modal-details-content">
+                    <!-- Dynamic details content injected here -->
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" id="btn-modal-close-footer">ปิดหน้าต่าง</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="app-footer">
+            <p>&copy; 2026 Executive Dashboard, School of Education. All Rights Reserved. Data dynamically synced with Google Sheets.</p>
+        </footer>
+    </div>
+
+    <!-- Script loading -->
+    <script src="app.js"></script>
+</body>
+</html>
